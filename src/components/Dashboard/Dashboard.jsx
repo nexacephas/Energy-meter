@@ -20,14 +20,6 @@ const EMISSION_FACTOR = 0.508; // kg CO₂ per kWh
 const Dashboard = () => {
   const data = useSmartMeterData(); // hook fetches live data every second
 
-  // Prepare chart data (last 24 points)
-  const chartData = data.energyChartData.slice(-24).map((e, i) => ({
-    time: new Date(e.x).toLocaleTimeString(),
-    energy: e.y,
-    power: data.power, // latest power
-    co2: data.carbonChartData[i]?.y || 0,
-  }));
-
   const stats = [
     { label: "Voltage", value: data.voltage, suffix: "V", icon: <FaBolt /> },
     { label: "Current", value: data.current, suffix: "A", icon: <FaBolt /> },
@@ -39,7 +31,6 @@ const Dashboard = () => {
     { label: "Relay", value: data.relayState ? "ON" : "OFF", icon: <FaPlug /> },
     { label: "Carbon Safe", value: data.systemStatus.carbonSafe ? "Yes" : "No", icon: <FaCloud /> },
     { label: "Air Safe", value: data.systemStatus.airSafe ? "Yes" : "No", icon: <FaCloud /> },
-    // New Cards
     { label: "Emission Factor", value: EMISSION_FACTOR, suffix: "kg/kWh", icon: <FaCloud /> },
     { 
       label: "CO₂ from Energy", 
@@ -68,21 +59,49 @@ const Dashboard = () => {
         ))}
       </div>
 
-      {/* Chart */}
-      <div className="chart-container">
-        <h3>Energy, Power & CO₂ Trends (Last 24 points)</h3>
-        <ResponsiveContainer width="100%" height={350}>
-          <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="time" />
-            <YAxis yAxisId="left" label={{ value: "Energy/Power", angle: -90, position: "insideLeft" }} />
-            <YAxis yAxisId="right" orientation="right" label={{ value: "CO₂ (kg)", angle: -90, position: "insideRight" }} />
-            <Tooltip />
-            <Line yAxisId="left" type="monotone" dataKey="energy" stroke="#007bff" dot={false} name="Energy" isAnimationActive={false}/>
-            <Line yAxisId="left" type="monotone" dataKey="power" stroke="#00c49f" dot={false} name="Power" isAnimationActive={false}/>
-            <Line yAxisId="right" type="monotone" dataKey="co2" stroke="#ff7300" dot={false} name="CO₂" isAnimationActive={false}/>
-          </LineChart>
-        </ResponsiveContainer>
+      {/* Charts Row */}
+      <div className="charts-row">
+        {/* Energy Chart */}
+        <div className="chart-container">
+          <h3>Energy Consumption (Live)</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={data.energyChartData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="x" tickFormatter={(t) => new Date(t).toLocaleTimeString()} />
+              <YAxis label={{ value: "Energy (kWh)", angle: -90, position: "insideLeft" }} />
+              <Tooltip labelFormatter={(t) => new Date(t).toLocaleTimeString()} />
+              <Line 
+                type="basis" 
+                dataKey="y" 
+                stroke="#007bff" 
+                dot={false} 
+                name="Energy" 
+                isAnimationActive={true} 
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* CO₂ Chart */}
+        <div className="chart-container">
+          <h3>CO₂ Emissions (Live)</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={data.carbonChartData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="x" tickFormatter={(t) => new Date(t).toLocaleTimeString()} />
+              <YAxis label={{ value: "CO₂ (kg)", angle: -90, position: "insideLeft" }} />
+              <Tooltip labelFormatter={(t) => new Date(t).toLocaleTimeString()} />
+              <Line 
+                type="basis" 
+                dataKey="y" 
+                stroke="#ff7300" 
+                dot={false} 
+                name="CO₂" 
+                isAnimationActive={true} 
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </div>
   );
